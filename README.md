@@ -246,3 +246,23 @@ against a live host.
 
 **No account, student, school or district data appears in this repository**, and none of the
 observations above are reproduced here in a form that identifies any of them.
+
+---
+
+## Licence
+
+**[CC0 1.0 Universal](LICENSE) — public domain dedication.** Take any of this, for anything,
+without asking and without attribution.
+
+That is deliberate. The point of these notes is that the next person hitting `D5517-00` does
+not repeat the search, and the fastest way for that to happen is for the useful parts to be
+lifted straight into other people's documentation, issue threads and answers — including
+into [`StudentVue/docs`](https://github.com/StudentVue/docs) or
+[`LoganMD/StudentVueApp-Docs`](https://github.com/LoganMD/StudentVueApp-Docs), where they
+would arguably serve people better than here. Attribution requirements are friction against
+exactly that. Most of this is plain fact about a vendor's behaviour anyway, and facts are not
+copyrightable.
+
+**If this repo ever carries code**, that code should ship under a separate, conventional
+software licence (MIT or Apache-2.0) stated at the time, rather than being folded under CC0.
+CC0 is the right instrument for prose and observations and the wrong one for a library.
