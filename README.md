@@ -8,10 +8,15 @@ Unofficial notes on the Edupoint Synergy parent/student interfaces, written afte
 > describe the systems these notes are about. Nothing here is a product of Edupoint or of
 > any school district.
 
-These are **notes, not an API**. No working programmatic interface to the new apps is
-documented here, because none has been found. Most of the value below is in what *broke*,
-what *still works*, and what has been **ruled out** — so the next person does not repeat
-the search.
+These are **notes, not an API** — but as of **2026-08-08 the protocol the new app speaks has
+been captured and is documented here**: see **[parentvue-new-protocol.md](parentvue-new-protocol.md)**.
+It is ordinary JSON over HTTPS to the district's own Synergy host, with no certificate
+pinning, and it carries **both** the gradebook and documents. It remains an undocumented,
+unsanctioned private surface owned by a vendor that has just demonstrated it will switch such
+surfaces off without warning — read the Terms section before building anything.
+
+The rest of the value below is in what *broke*, what *still works*, and what has been **ruled
+out** — so the next person does not repeat the search.
 
 ---
 
@@ -92,8 +97,14 @@ server component exists. Both the vendor and multiple districts state:
 > mobile application."
 
 A client-only redesign would not require a server version floor. So there is very likely a
-new or newly-required **server-side** service behind the new apps. Its name, path and
-protocol are unknown.
+new or newly-required **server-side** service behind the new apps.
+
+> **Superseded 2026-08-08.** Its name, path and protocol are no longer unknown — the surface
+> is `POST /api/v1/mobile/PXPWebServices/<Method>` on the district's own Synergy host, JSON
+> over HTTPS. Full capture in **[parentvue-new-protocol.md](parentvue-new-protocol.md)**.
+> Note also that the SOAP retirement turns out to be **method-scoped, not endpoint-scoped**:
+> the new app still calls `PXPCommunication.asmx` successfully for four pre-auth
+> configuration methods, with no `D5517-00`.
 
 **The new apps DO expose Documents.** This is worth stating explicitly because the vendor's
 own current feature description omits documents entirely — it lists attendance, school
@@ -187,23 +198,30 @@ Three qualifications, none of which erase it:
 Listed separately so it does not get skimmed past inside sections that otherwise read as
 answers.
 
-1. **What protocol, endpoint or data format the new apps actually speak.** No observation
-   whatsoever — not REST, not GraphQL, not gRPC. No evidence for or against any of them.
-2. **Whether the new apps issue a token**, of what shape, with what lifetime, and whether a
-   refresh flow exists.
-3. **Whether MFA is involved, available, or can be mandated by a district** in the new apps.
-4. **Whether the new apps support SAML/SSO.** A search snippet suggested so; it could not be
-   attributed to the new app rather than the old one.
-5. **Whether the new apps are native clients or webview wrappers**, their build framework,
-   permission set, or Data Safety declarations.
-6. **How multiple children are addressed** in any new interface — ordinal index, opaque id,
-   or session state.
-7. **Which discovery service the new apps use** to map a location to a district host, and
-   whether the legacy `HDInfoCommunication.asmx` endpoint still functions.
-8. **Whether districts apply rate limiting, bot detection, or session-concurrency limits**
-   to the web portal.
-9. **Whether the retired SOAP service will be decommissioned entirely or merely gated.** It
-   still answers and still serves its WSDL today; that could change without notice.
+Several items originally listed here were answered by the 2026-08-08 capture — protocol and
+shape, token issuance, child addressing, SAML's existence as a per-district switch, and
+certificate pinning. See [parentvue-new-protocol.md](parentvue-new-protocol.md) §8 for the
+current, shorter list. What remains open:
+
+1. **Token lifetime, and the refresh flow.** `expires_in` comes back null and the token is
+   opaque, so nothing is inspectable. A measurement is in progress; the refresh endpoint has
+   never been observed.
+2. **What a populated `error` looks like** on the new API. Every observed call succeeded.
+3. **Whether MFA can be mandated by a district**, and whether SAML is enabled for any given
+   district. SAML is confirmed to *exist* as a per-district switch the app queries at launch.
+4. **Whether the new apps are native clients or webview wrappers**, their build framework,
+   permission set, or Data Safety declarations. (The observed traffic is native-shaped, but
+   that was not the question being tested.)
+5. **Which discovery service the new apps use** to map a location to a district host, and
+   whether the legacy `HDInfoCommunication.asmx` endpoint still functions. Not observed — the
+   captured device was already provisioned.
+6. **Whether districts apply rate limiting, bot detection, or session-concurrency limits.**
+   Nothing was pushed hard enough to find out.
+7. **Whether the retired SOAP service will be decommissioned entirely or merely gated.** It
+   still answers, still serves its WSDL, and still serves four pre-auth configuration methods
+   to the *new* app today; that could change without notice.
+8. **Android, other app versions, other districts.** All protocol observations come from one
+   iOS client version against one district.
 
 ---
 
