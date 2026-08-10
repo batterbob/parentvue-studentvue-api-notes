@@ -448,10 +448,6 @@ Three qualifications, none of which erase it:
   build is visible to your district in a login log, and the old service's `skipLoginLog`
   parameter has no analogue on this surface.
 
-One observation that cuts the other way, recorded for completeness rather than as a
-justification: **the vendor's own client stores a credential and re-authenticates without
-human input** beyond a local biometric release.
-
 ---
 
 ## What has NOT been determined
