@@ -115,8 +115,8 @@ the app alongside the bearer, but were confirmed **incidental** — a call carry
 with no cookies at all returns 200 with populated data. No cookie jar and no load-balancer
 affinity is needed.
 
-**No certificate pinning.** The app worked through an intercepting proxy immediately, with
-no errors and no coaxing.
+**No certificate pinning** was in evidence — the app's HTTPS traffic was observable with an
+ordinary trusted-CA proxy.
 
 **Two protocol constants** that are easy to burn time on, and whose failure mode is a failed
 login: `userType` is `"parent"`, and `languageCode` is `"en"`.
@@ -127,12 +127,9 @@ Every `/api/v1/` request carries **`edupointkeyversion`**, a constant base64 val
 decoded), identical across calls and across children. Its name says what it is: a versioned
 key the client carries.
 
-**Its value is not published here and should not be published anywhere.** It is the most
-likely deliberate kill switch for non-app clients; posting it invites rotation, which breaks
-it for everyone including you. Read it from your own client if you need it.
-
-What is known: the server **accepts** it. What is **not** known: what the server does with a
-stale, absent or rotated one. Nobody has yet provoked a rejection.
+**Its value is not published here and should not be published anywhere.** Its purpose is not
+documented; whatever it is, posting a live value invites rotation, which would break it for
+everyone. Please keep it out of issues, PRs and pastes.
 
 ### Methods observed
 
@@ -456,8 +453,7 @@ Listed separately so it does not get skimmed past inside sections that otherwise
 answers.
 
 1. **Token lifetime.** `expires_in` is null and the token is opaque, so there is no claim to
-   read. **This is the largest gap and the one that most affects whether any unattended
-   process is viable.**
+   read. How long a session lasts before the app must re-authenticate is simply unknown.
 2. **Whether the refresh flow works and what it looks like.** A `refresh_token` is issued; it
    was never seen used, and its endpoint, parameters and response are unknown.
 3. **`edupointkeyversion` rejection behaviour** — what happens with a stale, absent or
@@ -501,9 +497,9 @@ The most useful things anyone could add:
 - **Confirmation or contradiction from another district or another app version.** Everything
   in the JSON-API sections is one district, one device, one client version. That is the
   weakest thing about these notes.
-- **Token lifetime**, measured. A captured token re-checked on a schedule until it fails
-  yields a lower bound and the failure shape.
-- **The refresh flow.**
+- **Token lifetime and the refresh flow**, from anything you can observe of the app's own
+  session — how long a login lasts before the app has to re-authenticate, and what the
+  refresh exchange looks like.
 - **A populated `error` from the documents lane**, or any non-200 response from this API at
   all — nobody has seen one.
 - **The portal's client-side JavaScript**: the correct control names and parameters for
@@ -517,16 +513,12 @@ district-identifying hostnames.
 
 ## Method and evidence quality
 
-Three kinds of evidence, distinguished throughout:
+Two kinds of evidence, distinguished throughout:
 
 - **Vendor and district documentation** read publicly.
 - **Proxied observation of the current iOS app**, over several sessions, with the account
   holder operating the phone throughout and nothing replayed, varied or fuzzed. This is where
   the protocol, envelope, auth, method list and payload shapes come from.
-- **Direct calls to the API** from a non-app client on one account, at that account holder's
-  direction — four calls, no retries. This is where "a non-app client is accepted" comes
-  from. Note that those calls carried the app's exact `User-Agent`, so it establishes that
-  *UA + keyversion + Basic* is accepted, **not** that the server ignores User-Agent.
 
 Where something was observed it says so; where it is inference it says so; where it is
 unknown it is in the list above.
